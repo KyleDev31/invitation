@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Be My Valentine 💖</title>
+
+  <style>
+    :root{
+      --bg-1: #fff0f6;
+      --bg-2: #fff7fb;
+      --accent: #ff4d87;
+      --accent-2: #ffb3c7;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.7);
+      --shadow-lg: 0 18px 50px rgba(16,24,40,0.12);
+      --shadow-sm: 0 6px 18px rgba(16,24,40,0.06);
+      --radius-lg: 16px;
+    }
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    body{
+      display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(1200px 600px at 10% 10%, rgba(255,77,135,0.06), transparent 6%),
+                 linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      padding:20px;
+    }
+
+    /* Stage */
+    .stage{width:100%;max-width:680px;perspective:1400px}
+
+    /* Envelope container */
+    .envelope{
+      position:relative;
+      width:100%;
+      border-radius:var(--radius-lg);
+      transform-style:preserve-3d;
+      transition:transform .45s ease, box-shadow .25s ease;
+      cursor:pointer;
+      will-change:transform;
+    }
+    .envelope:focus{outline:none; box-shadow:0 10px 40px rgba(0,0,0,.08)}
+
+    /* Envelope outer appearance */
+    .envelope .outer{
+      background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,240,246,0.95));
+      border-radius:inherit;
+      box-shadow:var(--shadow-lg);
+      overflow:hidden;
+      position:relative;
+      padding-top:56px;
+      padding-bottom:12px;
+    }
+
+    /* decorative fold */
+    .flap{
+      position:absolute;left:0;right:0;top:0;height:56px;
+      background:linear-gradient(180deg,#fff,#ffeef6);
+      transform-origin:top center;
+      border-bottom:1px solid rgba(0,0,0,0.04);
+      display:flex;align-items:center;justify-content:center;
+      z-index:5;
+      transition:transform .6s cubic-bezier(.2,.9,.2,1);
+      backface-visibility:hidden;
+      box-shadow:0 6px 18px rgba(0,0,0,.06);
+    }
+    .flap .seal{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:64px;height:64px;border-radius:999px;
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));
+      color:#fff;font-weight:700;font-size:22px;box-shadow:0 6px 18px rgba(255,77,135,.26);
+      transform:translateY(6px);
+    }
+
+    /* inside card / letter */
+    .letter-wrap{
+      transform:translateY(28%);
+      transition:transform .6s cubic-bezier(.2,.9,.2,1);
+      padding:18px;
+      display:flex;
+      gap:16px;
+      align-items:start;
+      z-index:4;
+    }
+    .letter{
+      background:linear-gradient(180deg,#fff,#fff);
+      border-radius:12px;
+      box-shadow:var(--shadow-sm);
+      flex:1;
+      padding:18px;
+      min-height:220px;
+      overflow:hidden;
+    }
+
+    /* Title */
+    .title{
+      margin:0 0 6px 0;font-size:1.35rem;color:#0f172a;text-align:center;
+      letter-spacing:-0.2px;
+    }
+    .meta{text-align:center;color:var(--muted);font-size:0.92rem;margin-bottom:12px}
+
+    /* map container */
+    .map{
+      width:100%;
+      border-radius:10px;
+      overflow:hidden;
+      border:1px solid rgba(15,23,42,0.04);
+      margin-bottom:12px;
+      height:180px;
+    }
+
+    /* controls area */
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 14px;border-radius:999px;border:0;background:var(--card);
+      box-shadow:var(--shadow-sm);cursor:pointer;font-weight:600;color:#0f172a;font-size:0.95rem;
+      transition:transform .15s ease,box-shadow .15s ease,background .15s;
+    }
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 10px 30px rgba(255,77,135,0.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(15,23,42,0.06)}
+    .btn:active{transform:translateY(1px)}
+    .spacer{height:8px}
+
+    /* open state */
+    .envelope.open .flap{transform:rotateX(-180deg) translateY(-6px)}
+    .envelope.open .letter-wrap{transform:translateY(0%)}
+
+    /* decorative corner & paper texture */
+    .paper-lines{
+      position:absolute;left:0;right:0;top:56px;bottom:0;pointer-events:none;
+      background-image:linear-gradient(to bottom, rgba(0,0,0,0.02) 1px, transparent 1px);
+      background-size:100% 28px;
+      opacity:0.6;border-radius:inherit;
+    }
+
+    /* responsive */
+    @media (max-width:520px){
+      .map{height:140px}
+      .flap{height:50px}
+      .flap .seal{width:56px;height:56px;font-size:20px}
+      .title{font-size:1.1rem}
+      .envelope{transform-origin:center top}
+    }
+
+    /* small accessibility focus */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="envelope" id="envelope" role="button" tabindex="0" aria-expanded="false" aria-label="Open envelope to reveal invitation">
+      <div class="outer" aria-hidden="false">
+        <div class="flap" aria-hidden="true">
+          <div class="seal" aria-hidden="true">❤</div>
+        </div>
+
+        <div class="letter-wrap" id="letterWrap">
+          <article class="letter" id="letter">
+            <h1 class="title">Hi, Cza! Will you spend Valentine's Day with me? 💖</h1>
+            <div class="meta">Feb 14, 2026 · 1:00 PM · KOHI Coffee Shop</div>
+
+            <div class="map" id="map">
+              <!-- responsive embed Google Maps (your provided embed) -->
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15837.220226905978!2d125.5996404941623!3d7.090593236598733!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32f96d8a3bf75fd7%3A0xe5d6afc2545fe95b!2sKOHI!5e0!3m2!1sen!2sph!4v1770788456816!5m2!1sen!2sph"
+                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" aria-hidden="false" title="KOHI location"></iframe>
+            </div>
+
+            <p style="color:var(--muted);text-align:center;margin:8px 0 14px;">
+              Lunch, coffee and Photobooth.
+            </p>
+
+            <div class="controls" role="group" aria-label="RSVP controls">
+              <button class="btn primary" id="rsvpYes" title="Accept invitation">Yes!</button>
+              <button class="btn ghost" id="rsvpNo" title="Can't make it">Sorry, can't</button>
+            </div>
+
+            <div class="spacer"></div>
+            <div id="status" aria-live="polite" style="text-align:center;color:var(--muted);font-size:0.95rem;"></div>
+          </article>
+        </div>
+
+        <div class="paper-lines" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- lightweight html2canvas for download-as-image (optional) -->
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    (function(){
+      const envelope = document.getElementById('envelope');
+      const rsvpYes = document.getElementById('rsvpYes');
+      const rsvpNo = document.getElementById('rsvpNo');
+      const status = document.getElementById('status');
+      const letterWrap = document.getElementById('letterWrap');
+
+      // track clicks for the "Sorry, can't" button
+      let rsvpNoClickCount = 0;
+      
+      // toggle open/close
+      function setOpen(open){
+        envelope.classList.toggle('open', !!open);
+        envelope.setAttribute('aria-expanded', String(!!open));
+      }
+      envelope.addEventListener('click', (e) => {
+        // don't toggle when clicking controls inside
+        if (e.target.closest('.btn') || e.target.tagName === 'IFRAME') return;
+        setOpen(!envelope.classList.contains('open'));
+      });
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(!envelope.classList.contains('open')); }
+      });
+
+      // small visual confirmation & client-side "RSVP" handling
+      function showStatus(msg, tone = 'normal'){
+        status.textContent = msg;
+        status.style.color = tone === 'ok' ? 'var(--accent)' : (tone === 'warn' ? '#b91c1c' : 'var(--muted)');
+        setTimeout(()=> {
+          // keep visible briefly
+        }, 1200);
+      }
+
+      rsvpYes.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showStatus("sakses! see u cza! (take a photo of this)💕", 'ok');
+        // optionally: copy RSVP or call an API here
+        rsvpYes.disabled = true;
+        rsvpNo.disabled = false;
+      });
+
+      rsvpNo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // increment click count, move the button on first click(s), lock after 2 clicks
+        rsvpNoClickCount += 1;
+        
+        if (rsvpNoClickCount >= 2) {
+          // lock the button after 2 clicks
+          rsvpNo.disabled = true;
+          rsvpNo.style.transform = 'translate(0,0)';
+          rsvpNo.textContent = "Locked";
+          showStatus("Response recorded.", 'warn');
+          // ensure the Yes button can still be used if desired
+          rsvpYes.disabled = false;
+          return;
+        }
+
+        // playful dodge movement on first click
+        const translateX = (Math.random() * 70 - 35);
+        const translateY = (Math.random() * 30 - 15);
+        rsvpNo.style.transition = 'transform 220ms ease';
+        rsvpNo.style.transform = `translate(${translateX.toFixed(0)}px, ${translateY.toFixed(0)}px)`;
+        // update label to remain playful
+        const noTexts = ["Wrong click? 😏","Wag lods 😳","Really? 🥺","Last chance 😈","Aray ko 💔"];
+        rsvpNo.textContent = noTexts[Math.floor(Math.random()*noTexts.length)];
+        showStatus("Let me know if plans change.", 'normal');
+      });
+      
+      // share via Web Share API if available
+      shareBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const shareData = {
+          title: 'Valentine Invitation',
+          text: "Join me Feb 14 at KOHI Coffee Shop — I'd love to see you! 💖",
+          url: location.href
+        };
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else {
+            // fallback: copy link
+            await navigator.clipboard.writeText(location.href);
+            alert('Link copied to clipboard');
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+      });
+
+      // print current letter view
+      printBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // open a print window with only the letter
+        const w = window.open('', '_blank', 'noopener');
+        const html = `
+          <html><head><title>Invitation</title>
+          <style>body{font-family:Inter,system-ui;margin:40px;color:#111} .title{font-size:20px;font-weight:700;margin-bottom:8px}</style>
+          </head><body>${document.getElementById('letter').outerHTML}</body></html>`;
+        w.document.write(html);
+        w.document.close();
+        w.focus();
+        setTimeout(()=> w.print(), 400);
+      });
+
+      // download as PNG (html2canvas)
+      downloadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        downloadBtn.disabled = true;
+        html2canvas(document.getElementById('letter'), {scale:2,backgroundColor: null}).then(canvas => {
+          canvas.toBlob(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'invitation.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            downloadBtn.disabled = false;
+          }, 'image/png', 1);
+        }).catch(err => {
+          console.error(err);
+          downloadBtn.disabled = false;
+        });
+      });
+
+      // ensure iframe resizes and map pops when opened
+      function ensureMap() {
+        const iframe = document.querySelector('#map iframe');
+        if (iframe && envelope.classList.contains('open')) {
+          try { iframe.contentWindow && iframe.contentWindow.postMessage && iframe.contentWindow.postMessage({}, '*'); } catch(e){}
+        }
+      }
+      // On open, nudge layout
+      const observer = new MutationObserver(() => { if (envelope.classList.contains('open')) { letterWrap.style.transform = 'translateY(0)'; ensureMap(); }});
+      observer.observe(envelope, {attributes:true});
+
+      // initial small animation: open then close
+      setTimeout(()=>{ setOpen(true); setTimeout(()=> setOpen(false), 900); }, 600);
+
+    })();
+  </script>
+</body>
+</html>
